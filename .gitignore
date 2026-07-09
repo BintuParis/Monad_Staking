@@ -5,3 +5,5 @@ report_files/
 vdpdata.db
 __pycache__/
 *.pyc
+/.quarto/
+**/*.quarto_ipynb

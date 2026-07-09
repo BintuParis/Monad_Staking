@@ -11,6 +11,9 @@ format:
     math: mathjax
     embed-resources: true
     page-layout: article
+project:
+  type: website
+  output-dir: _site
 execute:
   warning: false
   message: false

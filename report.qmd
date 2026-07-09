@@ -1,0 +1,337 @@
+---
+title: "Monad Validator Delegation Program (VDP) Analysis"
+author: "Cortex Global"
+date: "July 2026"
+format:
+  html:
+    theme: 
+      light: cosmo
+      dark: darkly
+    toc: true
+    math: mathjax
+    embed-resources: true
+    page-layout: article
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+206 validators received a delegation through the Monad Foundation. Seven months after Monad Mainnet launch, this report sheds light into whether the programme is doing what it was designed to do: seed a decentralised, sustainable validator set.
+
+```{python}
+#| label: setup
+#| echo: false
+#| include: false
+
+import pandas as pd
+from sqlalchemy import create_engine
+import plotly.io as pio
+import plotly.graph_objects as go
+import plotly.express as px
+
+# 1. Initialize Database
+engine = create_engine('sqlite:///vdpdata.db')
+df = pd.read_csv('Vdp_dataset.csv')
+df.to_sql('vdp', engine, if_exists='replace', index=False)
+
+# 2. Monad Brand Colors
+MONAD = {
+    "purple":    "#836EF9",
+    "blue":      "#200052",
+    "berry":     "#A0055D",
+    "off_white": "#FBFAF9",
+    "black":     "#0E100F",
+}
+CORTEX_SLATE = "#9BA4B0"
+
+COLOR_GROWTH     = MONAD["purple"]
+COLOR_BORDERLINE = CORTEX_SLATE
+COLOR_SHAME      = MONAD["berry"]
+
+# Use a neutral grey for text so it adapts perfectly to both Light and Dark mode
+COLOR_TEXT_NEUTRAL = "#8A94A1" 
+
+CATEGORY_COLORS = {
+    "Growing Ecosystem (>=10%)": COLOR_GROWTH,
+    "Borderline (5-10%)": COLOR_BORDERLINE,
+    "Not Growing (<5%)": COLOR_SHAME,
+    "No Data": CORTEX_SLATE,
+}
+
+# 3. Upgraded Quarto-Optimized Tufte Template
+FONT_FAMILY = "Inter, -apple-system, Helvetica Neue, Arial, sans-serif"  
+tufte_template = go.layout.Template()
+tufte_template.layout = go.Layout(
+    font=dict(family=FONT_FAMILY, size=14, color=COLOR_TEXT_NEUTRAL),
+    
+    # Transparent backgrounds for seamless web integration (Light/Dark mode compatible)
+    paper_bgcolor='rgba(0,0,0,0)',
+    plot_bgcolor='rgba(0,0,0,0)',
+    
+    title=dict(font=dict(size=20, color=MONAD["purple"]), x=0, xanchor="left", pad=dict(b=20)),
+    xaxis=dict(showgrid=False, zeroline=False, showline=True, linecolor=CORTEX_SLATE, linewidth=1.5),
+    yaxis=dict(showgrid=True, gridcolor="rgba(155, 164, 176, 0.15)", gridwidth=1, zeroline=False, showline=False),
+    
+    hoverlabel=dict(bgcolor="white", font_size=13, font_family=FONT_FAMILY, bordercolor=CORTEX_SLATE, font_color=MONAD["black"]),
+    margin=dict(l=40, r=40, t=60, b=40),
+    colorway=[MONAD["purple"], CORTEX_SLATE, MONAD["berry"], MONAD["blue"]],
+)
+pio.templates["tufte_monad"] = tufte_template
+pio.templates.default = "tufte_monad"
+
+def categorize_share(share):
+    if pd.isna(share): return "No Data"
+    if share >= 0.10: return "Growing Ecosystem (>=10%)"
+    elif share >= 0.05: return "Borderline (5-10%)"
+    else: return "Not Growing (<5%)"
+
+```
+
+```{python}
+#| label: total-validators
+#| echo: false
+
+query = """SELECT COUNT(DISTINCT id) as "Total VDP Validators" FROM 'vdp' WHERE initial_tier IS NOT NULL"""
+total = pd.read_sql(query, engine)["Total VDP Validators"].iloc[0]
+
+fig = go.Figure(go.Indicator(
+    mode="number",
+    value=total,
+    number={"font": {"color": MONAD["purple"], "size": 70}},
+    title={"text": "Total VDP Validators", "font": {"color": COLOR_TEXT_NEUTRAL, "size": 20}}
+))
+fig.update_layout(height=200, margin=dict(t=20, b=20))
+fig.show()
+
+```
+
+## VDP Validator Tier Distribution
+
+The tier distribution has barely moved since initial distribution. Most validators entered at Tier 3 and remain there. Tier 3 accounts for 57.3% of current participants, nearly identical to its 58.7% initial share. Tier 2b holds 22.8%, Tier 4 sits at 10.2%, with Tier 1 and Tier 2a, and a small removed cohort making up the tail.
+
+```{python}
+#| label: initial-tier
+#| echo: false
+
+query = """SELECT initial_tier, COUNT(id) as total_delegators FROM 'vdp' WHERE initial_tier IS NOT NULL GROUP BY initial_tier ORDER BY count(id) desc"""
+df_initial = pd.read_sql(query, engine).sort_values("total_delegators")
+
+fig = px.bar(
+    df_initial, x="total_delegators", y="initial_tier", orientation="h",
+    text="total_delegators", title="Initial VDP Tier Distribution"
+)
+fig.update_traces(marker_color=MONAD["purple"], textposition="outside", hovertemplate="<b>%{y}</b><br>Validators: %{x}<extra></extra>")
+fig.update_layout(height=350, xaxis_title="Number of Validators", yaxis_title="", showlegend=False)
+fig.show()
+
+```
+
+```{python}
+#| label: current-tier
+#| echo: false
+
+query_current = """SELECT current_tier, COUNT(id) as total_delegators FROM 'vdp' WHERE current_tier IS NOT NULL GROUP BY current_tier ORDER BY count(id) desc"""
+df_current = pd.read_sql(query_current, engine).sort_values("total_delegators")
+
+fig2 = px.bar(
+    df_current, x="total_delegators", y="current_tier", orientation="h",
+    text="total_delegators", title="Current VDP Tier Distribution"
+)
+fig2.update_traces(marker_color=MONAD["purple"], textposition="outside", hovertemplate="<b>%{y}</b><br>Validators: %{x}<extra></extra>")
+fig2.update_layout(height=350, xaxis_title="Number of Validators", yaxis_title="", showlegend=False)
+fig2.show()
+
+```
+
+## Stake Composition & Dependency
+
+How dependent are the validators on VDP stake?
+
+The dependency ratio histogram is not a smooth bell curve, instead it’s bimodal with a modest cluster near zero and a large spike at 1. Most validators are almost entirely reliant on VDP stake, with very few sitting in the middle.
+
+```{python}
+#| label: dependency-ratio
+#| echo: false
+
+query="SELECT dependency_ratio FROM 'vdp'"
+df_dep = pd.read_sql(query,engine)
+fig = px.histogram(df_dep, x="dependency_ratio", nbins=20, title="Distribution of Validator Dependency Ratio")
+fig.update_traces(marker_color=MONAD["purple"], marker_line_color="rgba(0,0,0,0)", marker_line_width=1, hovertemplate="Dependency Ratio: %{x}<br>Count: %{y}<extra></extra>")
+fig.update_layout(height=400, xaxis_title="Dependency Ratio (VDP stake / Total stake)", yaxis_title="Number of Validators")
+fig.show()
+
+```
+
+This is confirmed by the stake composition breakdown: 73.9% of total stake across the ecosystem is VDP-sourced. Only 26.1% is organic. If organic stake growth were growing uniformly across validators, the histogram would be shifting leftward as a cohort. Instead, it’s polarised suggesting only a small cohort is gaining traction, while the majority haven’t moved.
+
+```{python}
+#| label: organic-scatter
+#| echo: false
+
+query = """SELECT name, vdp_stake, organic_stake, total_stake, organic_stake * 1.0 / NULLIF(total_stake, 0) AS organic_share FROM 'vdp'"""
+df_org = pd.read_sql(query, engine)
+df_org["category"] = df_org["organic_share"].apply(categorize_share)
+df_org["organic_stake_plot"] = df_org["organic_stake"].clip(lower=1)
+
+fig = px.scatter(
+    df_org, x="organic_stake_plot", y="vdp_stake", color="category",
+    color_discrete_map=CATEGORY_COLORS,
+    category_orders={"category": ["Growing Ecosystem (>=10%)", "Borderline (5-10%)", "Not Growing (<5%)", "No Data"]},
+    hover_name="name",
+    hover_data={"organic_share": ":.1%", "organic_stake_plot": False, "organic_stake": ":,.0f"},
+    log_x=True, title="VDP Stake vs. Organic Stake"
+)
+fig.update_traces(marker=dict(size=10, opacity=0.8, line=dict(width=1, color="rgba(0,0,0,0)")))
+fig.update_layout(height=500, xaxis_title="Organic Stake (MON) - Log Scale", yaxis_title="VDP Stake (MON)", legend_title_text="", legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+fig.show()
+
+```
+
+## Return Modeling & Validator Graduation
+
+The monthly returns scatter tells a layered story. The majority of validators cluster near the origin, with low current returns and near-zero estimated returns without VDP. However, a cluster is beginning to emerge generating enough organic income to be sustainable.
+
+```{python}
+#| label: returns-estimation
+#| echo: false
+
+query = """SELECT name, MonthlyReturns_USD, EstimatedMonthlyReturns_USD, organic_stake * 1.0 / NULLIF(total_stake, 0) AS organic_share FROM 'vdp'"""
+df_ret = pd.read_sql(query, engine)
+df_ret = df_ret.rename(columns={"MonthlyReturns_USD": "Current Monthly Returns", "EstimatedMonthlyReturns_USD": "Estimated Returns Without VDP"})
+df_ret["category"] = df_ret["organic_share"].apply(categorize_share)
+df_ret["current_plot"] = df_ret["Current Monthly Returns"].clip(lower=1)
+df_ret["estimated_plot"] = df_ret["Estimated Returns Without VDP"].clip(lower=1)
+
+fig = px.scatter(
+    df_ret, x="current_plot", y="estimated_plot", color="category",
+    color_discrete_map=CATEGORY_COLORS,
+    category_orders={"category": ["Growing Ecosystem (>=10%)", "Borderline (5-10%)", "Not Growing (<5%)", "No Data"]},
+    hover_name="name",
+    hover_data={"organic_share": ":.1%", "current_plot": False, "estimated_plot": False,
+                "Current Monthly Returns": ":$,.0f", "Estimated Returns Without VDP": ":$,.0f"},
+    log_x=True, log_y=True, title="Current vs. Estimated Returns Without VDP"
+)
+fig.update_traces(marker=dict(size=10, opacity=0.8, line=dict(width=1, color="rgba(0,0,0,0)")))
+max_val = max(df_ret["current_plot"].max(), df_ret["estimated_plot"].max())
+min_val = min(df_ret["current_plot"].min(), df_ret["estimated_plot"].min())
+fig.add_shape(type="line", x0=min_val, y0=min_val, x1=max_val, y1=max_val, line=dict(color=CORTEX_SLATE, width=1, dash="dot"))
+fig.update_layout(height=500, yaxis_tickprefix="$", xaxis_tickprefix="$", xaxis_title="Current Monthly Returns (USD)", yaxis_title="Estimated Monthly Returns Without VDP (USD)", showlegend=False)
+fig.show()
+
+```
+
+### Has any validator graduated?
+
+22 to 23 out of 206 validators have graduated, meaning they’re estimated to earn above $1000 in monthly rewards without the VDP. The remaining 89% are currently underwater.
+
+```{python}
+#| label: graduation-status
+#| echo: false
+
+query = """SELECT count(*) as "Total Validators", CASE WHEN graduation_status IS false THEN 'undergraduated' else 'graduated' end as "Status" from 'vdp' group by 2"""
+df_grad = pd.read_sql(query,engine)
+fig = px.pie(df_grad, names="Status", values="Total Validators", title="Validator Graduation Status",
+             color="Status", color_discrete_map={"graduated": MONAD["purple"], "undergraduated": MONAD["berry"]}, hole=0.6)
+fig.update_traces(textposition="outside", textinfo="label+percent", marker=dict(line=dict(color="rgba(0,0,0,0)", width=2)), hovertemplate="%{label}<br>Validators: %{value}<extra></extra>")
+fig.update_layout(height=400, showlegend=False)
+fig.show()
+
+```
+
+## Ecosystem Health: The "Not Growing" Cohort
+
+Looking closely at the validators struggling to acquire organic stake, we can isolate those with less than 5% organic share. These operators face significant return gaps if the VDP were to be removed.
+
+```{python}
+#| label: df_list-full
+#| echo: false
+
+query = """
+SELECT name, organic_stake * 1.0 / NULLIF(total_stake, 0) AS organic_share,
+       total_stake, (EstimatedMonthlyReturns_USD - MonthlyReturns_USD) AS returns_gap_usd, dependency_ratio
+FROM 'vdp'
+WHERE organic_share < 0.05 AND organic_share IS NOT NULL
+ORDER BY organic_share ASC
+"""
+df_list = pd.read_sql(query, engine)
+df_list['organic_share'] = df_list['organic_share'].map('{:.2%}'.format)
+df_list['total_stake'] = df_list['total_stake'].map('{:,.0f}'.format)
+df_list['returns_gap_usd'] = df_list['returns_gap_usd'].map('${:,.0f}'.format)
+df_list['dependency_ratio'] = df_list['dependency_ratio'].map('{:.2f}'.format)
+df_list.columns = ["Validator", "Organic Share", "Total Stake", "VDP Return Gap", "Dependency Ratio"]
+
+df_list.insert(0, "Index", range(1, len(df_list) + 1))
+
+fig = go.Figure(data=[go.Table(
+    header=dict(values=list(df_list.columns), fill_color=MONAD["berry"], font=dict(color="white", size=13), align="left", height=35),
+    cells=dict(values=[df_list[c] for c in df_list.columns], fill_color=[["rgba(0,0,0,0)", "rgba(160, 5, 93, 0.1)"] * (len(df_list)//2 + 1)], font=dict(color=COLOR_TEXT_NEUTRAL, size=13), align="left", height=30),
+)])
+fig.update_layout(height=600, title=f"Validators Not Growing the Ecosystem (Organic Share Below 5%)", margin=dict(l=0, r=0, t=20, b=0))
+fig.show()
+
+```
+
+## Stake Concentration Dynamics
+
+Right now, the VDP is doing substantial decentralisation work. Keeping the top 10 validators under 25% of total stake is a healthy network stake. But remove the VDP, and the top 10 would control 79% of stake. The top 50 would control 93%. Organic stake is almost entirely concentrated in a small number of validators.
+
+```{python}
+#| label: concentration-table
+#| echo: false
+
+query = """
+WITH main AS (SELECT row_number() over(order by total_stake desc) as row, name, total_stake, organic_stake FROM vdp ORDER BY total_stake DESC LIMIT 50),
+T20 AS (SELECT SUM(total_stake) AS top_20_total, SUM(organic_stake) AS top_20_organic FROM main WHERE row <= 20),
+T10 AS (SELECT SUM(total_stake) AS top_10_total, SUM(organic_stake) AS top_10_organic FROM main WHERE row <= 10),
+T50 AS (SELECT SUM(total_stake) AS top_50_total, SUM(organic_stake) AS top_50_organic FROM main WHERE row <= 50), 
+totals AS (SELECT sum(total_stake) AS total, sum(organic_stake) AS organic FROM vdp)
+SELECT 'Top 10 Share' AS metric, top_10_total / total AS Current, top_10_organic / organic AS "Without VDP" FROM totals, T10
+UNION ALL SELECT 'Top 20 Share' AS metric, top_20_total / total AS Current, top_20_organic / organic AS "Without VDP" FROM totals, T20
+UNION ALL SELECT 'Top 50 Share' AS metric, top_50_total / total AS Current, top_50_organic / organic AS "Without VDP" FROM totals, T50
+"""
+df_conc = pd.read_sql(query, engine)
+df_conc['Current'] = df_conc['Current'].map('{:.2%}'.format)
+df_conc['Without VDP'] = df_conc['Without VDP'].map('{:.2%}'.format)
+
+fig = go.Figure(data=[go.Table(
+    header=dict(values=list(df_conc.columns), fill_color=MONAD["purple"], font=dict(color="white", size=13), align="left", height=35),
+    cells=dict(values=[df_conc[c] for c in df_conc.columns], fill_color=[["rgba(0,0,0,0)", "rgba(131, 110, 249, 0.1)"] * (len(df_conc)//2 + 1)], font=dict(color=COLOR_TEXT_NEUTRAL, size=13), align="left", height=30),
+)])
+fig.update_layout(height=200, title="Stake Concentration: Current vs. Without VDP", margin=dict(l=0, r=0, t=50, b=0))
+fig.show()
+
+```
+
+### Adjusting for Outliers (Backpack)
+
+Top 10 stake share is 24.28% including Backpack. Excluding Backpack as a structural outlier with nearly 2 Billion Monad staked, the top 10 share drops to 14.5% with VDP. Backpack controls nearly half of the entire organic stake of Monad, but that reduces to only 12.42% with VDP.
+
+```{python}
+#| label: backpack-concentration
+#| echo: false
+
+query = """WITH tot AS (select sum(total_stake) as total, sum(organic_stake) as organic from 'vdp')
+SELECT total_stake/total as "Total Backpack Concentration", organic_stake/organic as "Total Organic Concentration"
+from 'vdp', 'tot' where lower(name) is 'backpack'"""
+df_bp = pd.read_sql(query, engine)
+df_bp['Total Backpack Concentration'] = df_bp['Total Backpack Concentration'].map('{:.2%}'.format)
+df_bp['Total Organic Concentration'] = df_bp['Total Organic Concentration'].map('{:.2%}'.format)
+
+fig = go.Figure(data=[go.Table(
+    header=dict(values=list(df_bp.columns), fill_color=MONAD["berry"], font=dict(color="white", size=13), align="left", height=35),
+    cells=dict(values=[df_bp[c] for c in df_bp.columns], fill_color=[["rgba(0,0,0,0)"]], font=dict(color=COLOR_TEXT_NEUTRAL, size=13), align="left", height=30),
+)])
+fig.update_layout(height=120, title="Backpack Concentration Analysis", margin=dict(l=0, r=0, t=50, b=0))
+fig.show()
+
+```
+
+The VDP is simultaneously preventing stake concentration. If the programme winds down before organic stake has distributed meaningfully across the cohort, the network will reconcentrate rapidly toward the handful of operators who already had traction.
+
+---
+
+*Data sourced from [BintuParis/monad-staking-pipeline](https://www.google.com/search?q=https://github.com/BintuParis/monad-staking-pipeline).*
+
+```

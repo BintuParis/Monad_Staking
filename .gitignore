@@ -1,0 +1,7 @@
+.venv/
+_site/
+report_files/
+.quarto/
+vdpdata.db
+__pycache__/
+*.pyc

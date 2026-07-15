@@ -1,0 +1,279 @@
+---
+title: "Validator Dependency"
+format:
+  html:
+    toc: true
+---
+
+```{python}
+#| echo: false
+#| include: false
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+from helpers import *
+engine = get_engine()
+```
+
+# Validator Dependency
+
+A validator's long-term viability depends not only on how much stake it controls, but on **where that stake comes from**.
+
+Foundation delegation is intended to bootstrap the validator ecosystem during Monad's early growth. Over time, validators are expected to replace Foundation stake with independently attracted delegation. As this occurs, validators become progressively less dependent on the programme.
+
+This section measures that dependence directly.
+
+------------------------------------------------------------------------
+
+## What is the Dependency Ratio?
+
+Throughout this report, validator dependence is measured using the **Dependency Ratio**.
+
+$$ \text{Dependency Ratio} = \frac{\text{Foundation Stake}} {\text{Total Stake}}$$
+
+A value of:
+
+- **1.00** indicates a validator is entirely dependent on Foundation delegation.
+- **0.50** indicates half of its stake is Foundation-backed.
+- **0.00** indicates complete independence.
+
+Lower values therefore indicate greater economic independence.
+
+------------------------------------------------------------------------
+
+## Distribution of Dependency Ratios
+
+```{python}
+#| echo: false
+
+query = """
+
+SELECT dependency_ratio
+
+FROM vdp
+
+"""
+
+df = pd.read_sql(query,engine)
+
+fig = px.histogram(
+
+    df,
+
+    x="dependency_ratio",
+
+    nbins=20,
+
+    title="Distribution of Validator Dependency Ratios"
+
+)
+
+fig.update_traces(
+
+    marker_color=FOUNDATION,
+
+    hovertemplate=
+
+    "Dependency Ratio: %{x:.2f}<br>Validators: %{y}<extra></extra>"
+
+)
+
+add_vertical_reference(fig,.25,"25%")
+
+add_vertical_reference(fig,.50,"50%")
+
+add_vertical_reference(fig,.75,"75%")
+
+fig.update_layout(
+
+    xaxis_title="Dependency Ratio",
+
+    yaxis_title="Validators"
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+Rather than forming a smooth bell-shaped distribution, dependency ratios exhibit a strongly **bimodal** pattern.
+
+A relatively small group of validators has accumulated sufficient organic delegation to reduce Foundation dependence substantially. However, the majority remain clustered near a dependency ratio of one, indicating that most validators continue to rely almost entirely on Foundation stake.
+
+------------------------------------------------------------------------
+
+## Stake Composition
+
+```{python}
+#| echo: false
+
+query = """
+
+SELECT
+
+SUM(vdp_stake) AS foundation,
+
+SUM(organic_stake) AS organic
+
+FROM vdp
+
+"""
+
+df = pd.read_sql(query,engine)
+
+plot = pd.DataFrame({
+
+"Stake Source":[
+
+"Foundation",
+
+"Organic"
+
+],
+
+"Stake":[
+
+df.foundation.iloc[0],
+
+df.organic.iloc[0]
+
+]
+
+})
+
+fig = px.pie(
+
+plot,
+
+names="Stake Source",
+
+values="Stake",
+
+hole=.65,
+
+color="Stake Source",
+
+color_discrete_map={
+
+"Foundation":FOUNDATION,
+
+"Organic":ORGANIC
+
+}
+
+)
+
+fig.update_traces(
+
+textposition="outside",
+
+textinfo="percent+label",
+
+hovertemplate=
+
+"<b>%{label}</b><br>%{value:,.0f} MON<extra></extra>"
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+Approximately three-quarters of validator stake continues to originate from the Foundation.
+
+This figure alone is not concerning. Monad is only seven months into mainnet, and early reliance on Foundation delegation is expected. More informative is **how that stake is distributed across validators**, which the dependency histogram reveals to be highly uneven.
+
+------------------------------------------------------------------------
+
+## Dependency Categories
+
+```{python}
+#| echo: false
+
+query = """
+
+SELECT
+
+CASE
+
+WHEN dependency_ratio < .25 THEN 'Low (<25%)'
+
+WHEN dependency_ratio < .50 THEN 'Moderate (25–50%)'
+
+WHEN dependency_ratio < .75 THEN 'High (50–75%)'
+
+ELSE 'Very High (75–100%)'
+
+END AS category,
+
+COUNT(*) AS validators
+
+FROM vdp
+
+GROUP BY category
+
+"""
+
+df = pd.read_sql(query,engine)
+
+fig = px.bar(
+
+df,
+
+x="category",
+
+y="validators",
+
+color="category",
+
+color_discrete_sequence=px.colors.qualitative.Set2,
+
+title="Validator Dependency Categories"
+
+)
+
+fig.update_traces(
+
+hovertemplate=
+
+"%{x}<br>%{y} Validators<extra></extra>"
+
+)
+
+fig.update_layout(
+
+showlegend=False,
+
+xaxis_title="",
+
+yaxis_title="Validators"
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+Grouping validators into broad dependency bands reinforces the same conclusion: the validator ecosystem is dominated by operators that remain heavily reliant on Foundation stake, while relatively few have transitioned toward independence.
+
+------------------------------------------------------------------------
+
+## Key Finding
+
+Foundation delegation continues to play a central role in securing the validator ecosystem.
+
+Seven months after launch, the programme has successfully broadened validator participation, but economic independence remains limited. Rather than a gradual continuum of decreasing dependence, the ecosystem appears polarized: a small group of validators has established meaningful organic support, while the majority remain almost entirely dependent on Foundation delegation.
+
+This result is consistent with the evidence presented in the previous section. Organic delegation is not yet diffusing evenly across the validator set.
+
+The next section asks the natural follow-up question:
+
+> **If Foundation delegation disappeared tomorrow, which validators would remain economically sustainable?**

@@ -1,0 +1,294 @@
+---
+title: "Validator Economics"
+format:
+  html:
+    toc: true
+---
+
+```{python}
+#| echo: false
+#| include: false
+
+import pandas as pd
+import plotly.express as px
+
+from helpers import *
+engine = get_engine()
+
+```
+
+# Validator Economics
+
+Ultimately, the success of the Validator Delegation Program should not be measured by how much stake it distributes, but by whether validators eventually become economically self-sustaining.
+
+A validator that can continue operating after Foundation delegation is withdrawn has effectively "graduated" from the programme. Conversely, validators that remain unable to generate sufficient revenue without Foundation support remain economically dependent, regardless of how much delegated stake they currently receive.
+
+This section estimates validator sustainability by comparing current monthly rewards with estimated rewards if Foundation delegation were removed.
+
+------------------------------------------------------------------------
+
+## Current Returns versus Estimated Returns Without VDP
+
+```{python}
+#| echo: false
+
+query = """
+
+SELECT name, MonthlyReturns_USD,
+EstimatedMonthlyReturns_USD,
+organic_stake * 1.0/ nullif(total_stake,0) as organic_share
+FROM vdp
+
+"""
+
+df = pd.read_sql(query, engine)
+df["category"] = df["organic_share"].apply(categorize_share)
+
+fig = px.scatter(
+
+    df,
+
+    x="monthlyreturns_usd",
+
+    y="estimatedmonthlyreturns_usd",
+
+    color="organic_share",
+
+    hover_name="name",
+
+    log_x=True,
+
+    log_y=True,
+
+    color_discrete_map= CATEGORY_COLOURS,
+    category_orders = {"category": ["Growing Ecosystem (>=10%)", "Borderline(5-10%)", "Not Growing(<5%)"]},
+    title="Current Monthly Returns versus Estimated Returns Without VDP"
+
+)
+
+fig.update_traces(
+
+    marker=dict(
+
+        size=10,
+
+        opacity=.85
+
+    )
+
+)
+
+maximum = max(
+
+    df["monthlyreturns_usd"].max(),
+
+    df["estimatedmonthlyreturns_usd"].max()
+
+)
+
+fig.add_shape(
+
+    type="line",
+
+    x0=1,
+
+    y0=1,
+
+    x1=maximum,
+
+    y1=maximum,
+
+    line=dict(
+
+        dash="dash",
+
+        color="#999999"
+
+    )
+
+)
+
+fig.update_layout(
+
+    xaxis_title="Current Monthly Returns (USD)",
+
+    yaxis_title="Estimated Returns Without VDP (USD)"
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+The relationship is highly asymmetric.
+
+Most validators cluster close to the origin, indicating that they currently earn relatively modest rewards and would experience substantial reductions in income if Foundation delegation were removed.
+
+A smaller group of validators occupies the upper-right portion of the chart. These operators appear capable of generating meaningful staking income through organic delegation alone.
+
+------------------------------------------------------------------------
+
+## Validator Graduation
+
+```{python}
+#| echo: false
+
+query = """
+
+SELECT
+
+CASE
+
+WHEN graduation_status = 1
+
+THEN 'Graduated'
+
+ELSE 'Not Yet Graduated'
+
+END AS status,
+
+COUNT(*) AS validators
+
+FROM vdp
+
+GROUP BY status
+
+"""
+
+df = pd.read_sql(query,engine)
+
+fig = px.pie(
+
+    df,
+
+    names="status",
+
+    values="validators",
+
+    hole=.65,
+
+    color="status",
+
+    color_discrete_map={
+
+        "Graduated":GRADUATED,
+
+        "Not Yet Graduated":UNDERWATER
+
+    },
+
+    title="Estimated Validator Graduation"
+
+)
+
+fig.update_traces(
+
+    textposition="outside",
+
+    textinfo="label+percent",
+
+    hovertemplate=
+
+    "%{label}<br>%{value} Validators<extra></extra>"
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+Approximately **22–23 validators**, or roughly **11% of the programme**, are estimated to generate at least **\$1,000 per month** without Foundation delegation.
+
+While this remains a relatively small proportion of the validator set, it demonstrates that economic graduation is achievable within the first seven months of mainnet.
+
+------------------------------------------------------------------------
+
+## Top Validators by Total Stake
+
+```{python}
+#| echo: false
+
+query = """
+
+SELECT
+
+name,
+total_stake
+
+FROM vdp
+
+ORDER BY total_stake DESC
+
+LIMIT 20
+
+"""
+
+df = pd.read_sql(query,engine)
+
+fig = px.bar(
+
+    df.sort_values("total_stake"),
+
+    x="total_stake",
+
+    y="name",
+
+    orientation="h",
+
+    text="total_stake",
+
+    title="Top 20 Validators by Total Stake"
+
+)
+
+fig.update_traces(
+
+    marker_color=FOUNDATION,
+
+    texttemplate="%{text:,.0f}",
+
+    hovertemplate="%{y}<br>%{x:,.0f} MON<extra></extra>"
+
+)
+
+fig.update_layout(
+
+    xaxis_title="Total Stake",
+
+    yaxis_title=""
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+Although Foundation delegation broadens participation, a relatively small number of validators still control the largest stake positions in the ecosystem.
+
+Understanding whether these large validators derive their position from Foundation allocations or from independently attracted stake is central to evaluating the programme's long-term effectiveness.
+
+------------------------------------------------------------------------
+
+## Discussion
+
+The evidence suggests that the Validator Delegation Program is beginning to create a pathway toward validator independence, but that transition remains incomplete.
+
+The emergence of approximately twenty economically sustainable validators demonstrates that Foundation delegation can act as an effective catalyst rather than a permanent subsidy. These validators have shown that meaningful organic delegation can be accumulated during the network's early growth phase.
+
+At the same time, nearly ninety percent of validators remain below the estimated graduation threshold. Given that Monad has been live for only seven months, this is not necessarily unexpected. Most Proof-of-Stake networks require several years for delegation markets, institutional staking, liquid staking providers, and community participation to mature.
+
+The more important observation is therefore not the current graduation rate itself, but the existence of a visible pathway from Foundation-supported participation to economic independence.
+
+------------------------------------------------------------------------
+
+## Key Finding
+
+The Validator Delegation Program is beginning to produce economically sustainable validators, but the majority of the ecosystem remains in the bootstrapping phase.
+
+The next section evaluates whether the programme is also improving **stake decentralization**, or whether the network would rapidly reconcentrate if Foundation delegation were withdrawn.

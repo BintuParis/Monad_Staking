@@ -1,0 +1,80 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - index.qmd
+    - overview.qmd
+    - distribution.qmd
+    - dependency.qmd
+    - economics.qmd
+    - decentralization.qmd
+    - appendix.qmd
+
+website:
+  title: "Evaluating the Monad Validator Delegation Program"
+  favicon: assets/favicon.png
+
+  navbar:
+    pinned: true
+    background: white
+    search: true
+    right:
+      - text: GitHub
+        href: https://github.com/BintuParis/monad-staking-pipeline
+        target: _blank
+
+  sidebar:
+    style: "docked"
+    collapse-level: 2
+    search: true
+    contents:
+      - text: Home
+        href: index.qmd
+
+      - section: Report
+        contents:
+          - overview.qmd
+          - distribution.qmd
+          - dependency.qmd
+          - economics.qmd
+          - decentralization.qmd
+
+      - appendix.qmd
+
+  page-footer:
+    border: true
+    left: |
+      © 2026 Cortex Global
+    center: |
+      Built with Quarto • Python • Plotly
+    right: |
+      [GitHub](https://github.com/BintuParis/monad-staking-pipeline)
+
+format:
+  html:
+    theme:
+      light: cosmo
+    css: styles.scss
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    smooth-scroll: true
+    page-layout: full
+    code-fold: false
+    code-summary: "Show code"
+    code-tools: false
+    fig-align: center
+    fig-width: 10
+    fig-height: 6
+    fig-responsive: true
+    anchor-sections: true
+    number-sections: true
+    number-depth: 2
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: auto
+
+editor: visual

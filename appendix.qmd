@@ -1,0 +1,209 @@
+---
+title: "Appendix"
+toc: true
+---
+```{python}
+#| echo: false
+#| include: false
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+from helpers import *
+engine = get_engine()
+```
+
+# Appendix
+
+This appendix provides supplementary material supporting the analyses presented throughout the report. It documents the definitions, methodology, data sources, and reproducibility pipeline used to generate every figure and metric.
+
+------------------------------------------------------------------------
+
+# A. Metric Definitions
+
+| Metric | Definition |
+|-------------------------------|-----------------------------------------|
+| **Foundation Stake (VDP Stake)** | Stake delegated through the Monad Foundation Validator Delegation Program. |
+| **Organic Stake** | Stake delegated independently of the Foundation. |
+| **Total Stake** | Foundation Stake + Organic Stake. |
+| **Organic Share** | Organic Stake ÷ Total Stake. Measures validator independence. |
+| **Dependency Ratio** | Foundation Stake ÷ Total Stake. Measures validator reliance on the VDP. |
+| **Current Monthly Returns** | Estimated validator rewards under the current delegation distribution. |
+| **Estimated Monthly Returns (Without VDP)** | Estimated rewards after removing Foundation delegation while holding reward assumptions constant. |
+| **Graduated Validator** | Validator estimated to earn at least **\$1,000 USD/month** without Foundation delegation. |
+
+------------------------------------------------------------------------
+
+# B. Validator Delegation Program Tiers
+
+| Tier    | Initial Allocation | Current Allocation |
+|---------|-------------------:|-------------------:|
+| Tier 1  |           120M MON |            90M MON |
+| Tier 2a |           110M MON |            80M MON |
+| Tier 2b |           100M MON |            75M MON |
+| Tier 3  |            70M MON |          52.5M MON |
+| Tier 4  |            20M MON |         15–25M MON |
+
+------------------------------------------------------------------------
+
+# C. Methodology
+
+The report combines publicly available on-chain validator data with derived analytical metrics.
+
+The workflow consists of four stages:
+
+1.  Extract validator-level data from Monad staking precompile using SQL on Dune.
+2.  Aggregate Foundation delegation, organic stake, validator rewards, and tier allocations.
+3.  Build a consolidated analytical dataset, exported as CSV into Python.
+4.  Generate the interactive Quarto report using Plotly visualisations.
+
+Unless otherwise stated, all results represent a snapshot from 23rd of June 2026.
+
+------------------------------------------------------------------------
+
+# D. Data Sources & Reproducibility
+
+All underlying data are publicly reproducible.
+
+## Source Queries
+
+| Dataset | Description | Query |
+|----------------------|--------------------------------|------------------|
+| Validator Returns | Current validator rewards and estimated rewards without Foundation delegation. | <https://dune.com/queries/7676080> |
+| Foundation Delegation Addresses | Identifies validators receiving Monad Foundation delegation. | <https://dune.com/queries/7564667> |
+| Daily Validator Total Stake | Daily validator stake balances. | <https://dune.com/queries/7676182> |
+| VDP Tier Classification | Initial and current Validator Delegation Program tiers. | <https://dune.com/queries/7717629> |
+| Historical Stake Growth | Historical validator stake growth. | <https://dune.com/queries/7654100> |
+
+## Query Dependencies
+
+| Step | Output |
+|-------------------------------|-----------------------------------------|
+| Foundation Delegation Addresses | Foundation validator list |
+| Daily Validator Total Stake | Daily validator balances |
+| VDP Tier Classification | Initial and current validator tiers |
+| Historical Stake Growth | Organic stake evolution |
+| Validator Returns | Current and counterfactual reward estimates |
+| Python Analysis | Final `Vdp_dataset.csv` used throughout this report |
+
+## Analysis Pipeline
+
+``` text
+Monad Staking Contracts
+          │
+          ▼
+     Dune SQL Queries
+          │
+          ▼
+ Validator-Level Dataset
+          │
+          ▼
+ Python Feature Engineering
+          │
+          ▼
+ Interactive Quarto Report
+```
+
+## Reproducing this Report
+
+1.  Execute the Dune SQL queries listed above.
+2.  Extract the consolidated `Vdp_dataset.csv`.
+3.  Render the Quarto project.
+
+------------------------------------------------------------------------
+
+# E. Validators with Organic Share Below 5%
+
+```{python}
+#| echo: false
+
+query = """
+SELECT
+name,
+organic_stake/total_stake as organic_share,
+organic_stake,
+total_stake,
+dependency_ratio,
+EstimatedMonthlyReturns_USD
+FROM vdp
+WHERE organic_stake/total_stake < .05
+ORDER BY 2
+"""
+
+df = pd.read_sql(query, engine)
+
+df["organic_share"] = (df["organic_share"] * 100).round(2).astype(str) + "%"
+df["organic_stake"] = df["organic_stake"].apply(human_number)
+df["total_stake"] = df["total_stake"].apply(human_number)
+df["estimatedmonthlyreturns_usd"] = df["estimatedmonthlyreturns_usd"].apply(human_currency)
+df["dependency_ratio"] = df["dependency_ratio"].round(2)
+
+df
+```
+
+------------------------------------------------------------------------
+
+# F. Top 20 Validators by Total Stake
+
+```{python}
+#| echo: false
+
+query = """
+SELECT
+name,
+total_stake,
+organic_stake,
+vdp_stake
+FROM vdp
+ORDER BY total_stake DESC
+LIMIT 20
+"""
+
+df = pd.read_sql(query, engine)
+
+df["total_stake"] = df["total_stake"].apply(human_number)
+df["organic_stake"] = df["organic_stake"].apply(human_number)
+df["vdp_stake"] = df["vdp_stake"].apply(human_number)
+
+df
+```
+
+------------------------------------------------------------------------
+
+# G. Top 20 Validators by Organic Stake
+
+```{python}
+#| echo: false
+
+query = """
+SELECT
+name,
+organic_stake,
+dependency_ratio
+FROM vdp
+ORDER BY organic_stake DESC
+LIMIT 20
+"""
+
+df = pd.read_sql(query, engine)
+
+df["organic_stake"] = df["organic_stake"].apply(human_number)
+df["dependency_ratio"] = df["dependency_ratio"].round(2)
+
+df
+```
+
+------------------------------------------------------------------------
+
+# H. Future Work
+
+This report provides a baseline assessment of validator delegation approximately seven months after Monad Mainnet launch.
+
+Future research could extend the analysis by examining:
+
+- Validator stake growth trajectories over time.
+- Survival analysis of validator exits using Cox proportional hazards models.
+- Determinants of validator graduation.
+- Counterfactual simulations of phased Foundation delegation withdrawal.
+- Comparative evaluation of validator bootstrapping programmes across Proof-of-Stake networks.

@@ -1,0 +1,387 @@
+[
+  {
+    "objectID": "appendix.html",
+    "href": "appendix.html",
+    "title": "Appendix",
+    "section": "",
+    "text": "This appendix provides supplementary material supporting the analyses presented throughout the report. It documents the definitions, methodology, data sources, and reproducibility pipeline used to generate every figure and metric.",
+    "crumbs": [
+      "GitHub",
+      "Appendix"
+    ]
+  },
+  {
+    "objectID": "appendix.html#source-queries",
+    "href": "appendix.html#source-queries",
+    "title": "Appendix",
+    "section": "5.1 Source Queries",
+    "text": "5.1 Source Queries\n\n\n\nDataset\nDescription\nQuery\n\n\n\n\nValidator Returns\nCurrent validator rewards and estimated rewards without Foundation delegation.\nhttps://dune.com/queries/7676080\n\n\nFoundation Delegation Addresses\nIdentifies validators receiving Monad Foundation delegation.\nhttps://dune.com/queries/7564667\n\n\nDaily Validator Total Stake\nDaily validator stake balances.\nhttps://dune.com/queries/7676182\n\n\nVDP Tier Classification\nInitial and current Validator Delegation Program tiers.\nhttps://dune.com/queries/7717629\n\n\nHistorical Stake Growth\nHistorical validator stake growth.\nhttps://dune.com/queries/7654100",
+    "crumbs": [
+      "GitHub",
+      "Appendix"
+    ]
+  },
+  {
+    "objectID": "appendix.html#query-dependencies",
+    "href": "appendix.html#query-dependencies",
+    "title": "Appendix",
+    "section": "5.2 Query Dependencies",
+    "text": "5.2 Query Dependencies\n\n\n\n\n\n\n\nStep\nOutput\n\n\n\n\nFoundation Delegation Addresses\nFoundation validator list\n\n\nDaily Validator Total Stake\nDaily validator balances\n\n\nVDP Tier Classification\nInitial and current validator tiers\n\n\nHistorical Stake Growth\nOrganic stake evolution\n\n\nValidator Returns\nCurrent and counterfactual reward estimates\n\n\nPython Analysis\nFinal Vdp_dataset.csv used throughout this report",
+    "crumbs": [
+      "GitHub",
+      "Appendix"
+    ]
+  },
+  {
+    "objectID": "appendix.html#analysis-pipeline",
+    "href": "appendix.html#analysis-pipeline",
+    "title": "Appendix",
+    "section": "5.3 Analysis Pipeline",
+    "text": "5.3 Analysis Pipeline\nMonad Staking Contracts\n          │\n          ▼\n     Dune SQL Queries\n          │\n          ▼\n Validator-Level Dataset\n          │\n          ▼\n Python Feature Engineering\n          │\n          ▼\n Interactive Quarto Report",
+    "crumbs": [
+      "GitHub",
+      "Appendix"
+    ]
+  },
+  {
+    "objectID": "appendix.html#reproducing-this-report",
+    "href": "appendix.html#reproducing-this-report",
+    "title": "Appendix",
+    "section": "5.4 Reproducing this Report",
+    "text": "5.4 Reproducing this Report\n\nExecute the Dune SQL queries listed above.\nExtract the consolidated Vdp_dataset.csv.\nRender the Quarto project.",
+    "crumbs": [
+      "GitHub",
+      "Appendix"
+    ]
+  },
+  {
+    "objectID": "economics.html",
+    "href": "economics.html",
+    "title": "Validator Economics",
+    "section": "",
+    "text": "Ultimately, the success of the Validator Delegation Program should not be measured by how much stake it distributes, but by whether validators eventually become economically self-sustaining.\nA validator that can continue operating after Foundation delegation is withdrawn has effectively “graduated” from the programme. Conversely, validators that remain unable to generate sufficient revenue without Foundation support remain economically dependent, regardless of how much delegated stake they currently receive.\nThis section estimates validator sustainability by comparing current monthly rewards with estimated rewards if Foundation delegation were removed.\n\n\n\n\n\n                            \n                                            \n\n\nThe relationship is highly asymmetric.\nMost validators cluster close to the origin, indicating that they currently earn relatively modest rewards and would experience substantial reductions in income if Foundation delegation were removed.\nA smaller group of validators occupies the upper-right portion of the chart. These operators appear capable of generating meaningful staking income through organic delegation alone.\n\n\n\n\n\n\n                            \n                                            \n\n\nApproximately 22–23 validators, or roughly 11% of the programme, are estimated to generate at least $1,000 per month without Foundation delegation.\nWhile this remains a relatively small proportion of the validator set, it demonstrates that economic graduation is achievable within the first seven months of mainnet.\n\n\n\n\n\n\n                            \n                                            \n\n\nAlthough Foundation delegation broadens participation, a relatively small number of validators still control the largest stake positions in the ecosystem.\nUnderstanding whether these large validators derive their position from Foundation allocations or from independently attracted stake is central to evaluating the programme’s long-term effectiveness.\n\n\n\n\nThe evidence suggests that the Validator Delegation Program is beginning to create a pathway toward validator independence, but that transition remains incomplete.\nThe emergence of approximately twenty economically sustainable validators demonstrates that Foundation delegation can act as an effective catalyst rather than a permanent subsidy. These validators have shown that meaningful organic delegation can be accumulated during the network’s early growth phase.\nAt the same time, nearly ninety percent of validators remain below the estimated graduation threshold. Given that Monad has been live for only seven months, this is not necessarily unexpected. Most Proof-of-Stake networks require several years for delegation markets, institutional staking, liquid staking providers, and community participation to mature.\nThe more important observation is therefore not the current graduation rate itself, but the existence of a visible pathway from Foundation-supported participation to economic independence.\n\n\n\n\nThe Validator Delegation Program is beginning to produce economically sustainable validators, but the majority of the ecosystem remains in the bootstrapping phase.\nThe next section evaluates whether the programme is also improving stake decentralization, or whether the network would rapidly reconcentrate if Foundation delegation were withdrawn.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Economics"
+    ]
+  },
+  {
+    "objectID": "economics.html#current-returns-versus-estimated-returns-without-vdp",
+    "href": "economics.html#current-returns-versus-estimated-returns-without-vdp",
+    "title": "Validator Economics",
+    "section": "",
+    "text": "The relationship is highly asymmetric.\nMost validators cluster close to the origin, indicating that they currently earn relatively modest rewards and would experience substantial reductions in income if Foundation delegation were removed.\nA smaller group of validators occupies the upper-right portion of the chart. These operators appear capable of generating meaningful staking income through organic delegation alone.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Economics"
+    ]
+  },
+  {
+    "objectID": "economics.html#validator-graduation",
+    "href": "economics.html#validator-graduation",
+    "title": "Validator Economics",
+    "section": "",
+    "text": "Approximately 22–23 validators, or roughly 11% of the programme, are estimated to generate at least $1,000 per month without Foundation delegation.\nWhile this remains a relatively small proportion of the validator set, it demonstrates that economic graduation is achievable within the first seven months of mainnet.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Economics"
+    ]
+  },
+  {
+    "objectID": "economics.html#top-validators-by-total-stake",
+    "href": "economics.html#top-validators-by-total-stake",
+    "title": "Validator Economics",
+    "section": "",
+    "text": "Although Foundation delegation broadens participation, a relatively small number of validators still control the largest stake positions in the ecosystem.\nUnderstanding whether these large validators derive their position from Foundation allocations or from independently attracted stake is central to evaluating the programme’s long-term effectiveness.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Economics"
+    ]
+  },
+  {
+    "objectID": "economics.html#discussion",
+    "href": "economics.html#discussion",
+    "title": "Validator Economics",
+    "section": "",
+    "text": "The evidence suggests that the Validator Delegation Program is beginning to create a pathway toward validator independence, but that transition remains incomplete.\nThe emergence of approximately twenty economically sustainable validators demonstrates that Foundation delegation can act as an effective catalyst rather than a permanent subsidy. These validators have shown that meaningful organic delegation can be accumulated during the network’s early growth phase.\nAt the same time, nearly ninety percent of validators remain below the estimated graduation threshold. Given that Monad has been live for only seven months, this is not necessarily unexpected. Most Proof-of-Stake networks require several years for delegation markets, institutional staking, liquid staking providers, and community participation to mature.\nThe more important observation is therefore not the current graduation rate itself, but the existence of a visible pathway from Foundation-supported participation to economic independence.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Economics"
+    ]
+  },
+  {
+    "objectID": "economics.html#key-finding",
+    "href": "economics.html#key-finding",
+    "title": "Validator Economics",
+    "section": "",
+    "text": "The Validator Delegation Program is beginning to produce economically sustainable validators, but the majority of the ecosystem remains in the bootstrapping phase.\nThe next section evaluates whether the programme is also improving stake decentralization, or whether the network would rapidly reconcentrate if Foundation delegation were withdrawn.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Economics"
+    ]
+  },
+  {
+    "objectID": "distribution.html",
+    "href": "distribution.html",
+    "title": "Validator Distribution",
+    "section": "",
+    "text": "One of the objectives of the Validator Delegation Program is to create a broad validator set while allowing operators to gradually move between delegation tiers as the network matures.\nSeven months after mainnet launch, there has been relatively little movement between tiers. The validator distribution today closely resembles the initial allocation, suggesting that most operators have retained their original Foundation delegation.\nAlthough stability is expected during the early stages of a network, significant movement between tiers would indicate that validators are either graduating into larger allocations or being removed from the programme. Neither appears to have happened at scale.\n\n\n\n\n\n                            \n                                            \n\n\nMost validators entered the programme through Tier 3, making it the largest cohort at launch. Tier 2b forms the second-largest group, while Tier 1 and Tier 2a were intentionally limited to a relatively small number of operators.\n\n\n\n\n\n\n                            \n                                            \n\n\nThe current validator distribution is remarkably similar to the initial allocation. Tier 3 still represents the majority of participating validators, while Tier 2b remains the second-largest cohort.\nOverall, the programme has experienced relatively little tier migration during its first seven months.\n\n\n\n\nThe VDP has been stable rather than dynamic.\nThis should not necessarily be interpreted as success or failure. Monad is still a young network, and validator economics typically evolve over years rather than months.\nInstead, the limited movement establishes an important baseline for the remainder of the report. If validator tiers have barely changed, then improvements in validator sustainability must come primarily through organic stake growth, rather than through changes in Foundation allocations.\nThe following section examines whether validators are successfully replacing Foundation stake with independently attracted delegation.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Distribution"
+    ]
+  },
+  {
+    "objectID": "distribution.html#initial-validator-distribution",
+    "href": "distribution.html#initial-validator-distribution",
+    "title": "Validator Distribution",
+    "section": "",
+    "text": "Most validators entered the programme through Tier 3, making it the largest cohort at launch. Tier 2b forms the second-largest group, while Tier 1 and Tier 2a were intentionally limited to a relatively small number of operators.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Distribution"
+    ]
+  },
+  {
+    "objectID": "distribution.html#current-validator-distribution",
+    "href": "distribution.html#current-validator-distribution",
+    "title": "Validator Distribution",
+    "section": "",
+    "text": "The current validator distribution is remarkably similar to the initial allocation. Tier 3 still represents the majority of participating validators, while Tier 2b remains the second-largest cohort.\nOverall, the programme has experienced relatively little tier migration during its first seven months.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Distribution"
+    ]
+  },
+  {
+    "objectID": "distribution.html#key-finding",
+    "href": "distribution.html#key-finding",
+    "title": "Validator Distribution",
+    "section": "",
+    "text": "The VDP has been stable rather than dynamic.\nThis should not necessarily be interpreted as success or failure. Monad is still a young network, and validator economics typically evolve over years rather than months.\nInstead, the limited movement establishes an important baseline for the remainder of the report. If validator tiers have barely changed, then improvements in validator sustainability must come primarily through organic stake growth, rather than through changes in Foundation allocations.\nThe following section examines whether validators are successfully replacing Foundation stake with independently attracted delegation.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Distribution"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Monad Validator Delegation Program",
+    "section": "",
+    "text": "The Monad Validator Delegation Program (VDP) was launched alongside Monad Mainnet to bootstrap a geographically and operationally diverse validator set while the network matured. Rather than relying solely on organic delegation, the Foundation allocated stake across multiple validator cohorts with the expectation that operators would gradually replace Foundation stake with independently attracted delegation.\nSeven months after mainnet launch, the programme has expanded to 206 participating validators across multiple allocation waves. This report evaluates whether those validators are transitioning toward economic independence or whether the validator ecosystem remains reliant on Foundation support.\nRather than evaluating validator performance, this report evaluates the economic incentives created by the programme.\n\n\n\nThis report investigates five questions.\n\nHow has the validator distribution changed since the initial allocations?\nAre validators successfully attracting organic stake?\nHow economically dependent are validators on Foundation delegation?\nHow many validators could remain economically viable without the VDP?\nWhat effect does the programme have on stake decentralization?\n\n\n\n\n\n\n\n\n\n\n\nNoteValidator distribution has remained remarkably stable.\n\n\n\nSeven months after launch, the validator tier distribution is almost unchanged from the initial allocation. Most validators entered in Tier 3 and remain there, with relatively little movement between cohorts.\n\n\n\n\n\n\n\n\nNoteOrganic stake growth is highly uneven.\n\n\n\nA small number of validators have accumulated meaningful organic delegation, while the overwhelming majority continue to rely almost entirely on Foundation stake.\n\n\n\n\n\n\n\n\nNoteFoundation stake continues to dominate the ecosystem.\n\n\n\nApproximately three-quarters of delegated stake still originates from the Validator Delegation Program, indicating that the ecosystem remains in its bootstrapping phase rather than a mature market for delegation.\n\n\n\n\n\n\n\n\nNoteA pathway to validator independence exists.\n\n\n\nAround one in ten validators now appear capable of generating meaningful staking revenue without Foundation support, demonstrating that graduation is achievable even if it remains uncommon.\n\n\n\n\n\n\n\n\nNoteThe VDP is currently preventing stake concentration.\n\n\n\nWithout Foundation delegation, stake would become heavily concentrated among a relatively small number of established validators. The programme therefore plays a significant role in maintaining a broad validator set during the network’s early growth.\n\n\n\n\n\n\n\n\n\nItem\nValue\n\n\n\n\nNetwork\nMonad Mainnet\n\n\nProgramme\nValidator Delegation Program (VDP)\n\n\nAnalysis Date\nJuly 2026\n\n\nValidators Analysed\n206\n\n\nData Frequency\nSnapshot\n\n\nUnit of Analysis\nValidator\n\n\n\n\n\n\n\nThe report is organised into six sections.\n\n\n\nSection\nDescription\n\n\n\n\nOverview\nProgramme structure and validator allocations\n\n\nDistribution\nInitial versus current validator tiers\n\n\nOrganic Growth\nEvidence of organic delegation growth\n\n\nDependency\nReliance on Foundation stake\n\n\nEconomics\nValidator sustainability and graduation\n\n\nDecentralization\nStake concentration with and without the VDP\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nMetric\nDefinition\n\n\n\n\nOrganic Stake\nStake delegated by parties other than the Monad Foundation.\n\n\nVDP Stake\nStake delegated through the Validator Delegation Program.\n\n\nDependency Ratio\nFoundation stake divided by total validator stake.\n\n\nOrganic Share\nOrganic stake divided by total validator stake.\n\n\nGraduated Validator\nValidator estimated to generate at least $1,000/month without VDP delegation.\n\n\n\n\nContinue using the navigation menu to explore each section of the report.",
+    "crumbs": [
+      "GitHub",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#key-questions",
+    "href": "index.html#key-questions",
+    "title": "Monad Validator Delegation Program",
+    "section": "",
+    "text": "This report investigates five questions.\n\nHow has the validator distribution changed since the initial allocations?\nAre validators successfully attracting organic stake?\nHow economically dependent are validators on Foundation delegation?\nHow many validators could remain economically viable without the VDP?\nWhat effect does the programme have on stake decentralization?",
+    "crumbs": [
+      "GitHub",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#key-takeaways",
+    "href": "index.html#key-takeaways",
+    "title": "Monad Validator Delegation Program",
+    "section": "",
+    "text": "NoteValidator distribution has remained remarkably stable.\n\n\n\nSeven months after launch, the validator tier distribution is almost unchanged from the initial allocation. Most validators entered in Tier 3 and remain there, with relatively little movement between cohorts.\n\n\n\n\n\n\n\n\nNoteOrganic stake growth is highly uneven.\n\n\n\nA small number of validators have accumulated meaningful organic delegation, while the overwhelming majority continue to rely almost entirely on Foundation stake.\n\n\n\n\n\n\n\n\nNoteFoundation stake continues to dominate the ecosystem.\n\n\n\nApproximately three-quarters of delegated stake still originates from the Validator Delegation Program, indicating that the ecosystem remains in its bootstrapping phase rather than a mature market for delegation.\n\n\n\n\n\n\n\n\nNoteA pathway to validator independence exists.\n\n\n\nAround one in ten validators now appear capable of generating meaningful staking revenue without Foundation support, demonstrating that graduation is achievable even if it remains uncommon.\n\n\n\n\n\n\n\n\nNoteThe VDP is currently preventing stake concentration.\n\n\n\nWithout Foundation delegation, stake would become heavily concentrated among a relatively small number of established validators. The programme therefore plays a significant role in maintaining a broad validator set during the network’s early growth.",
+    "crumbs": [
+      "GitHub",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#programme-details",
+    "href": "index.html#programme-details",
+    "title": "Monad Validator Delegation Program",
+    "section": "",
+    "text": "Item\nValue\n\n\n\n\nNetwork\nMonad Mainnet\n\n\nProgramme\nValidator Delegation Program (VDP)\n\n\nAnalysis Date\nJuly 2026\n\n\nValidators Analysed\n206\n\n\nData Frequency\nSnapshot\n\n\nUnit of Analysis\nValidator",
+    "crumbs": [
+      "GitHub",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#report-structure",
+    "href": "index.html#report-structure",
+    "title": "Monad Validator Delegation Program",
+    "section": "",
+    "text": "The report is organised into six sections.\n\n\n\nSection\nDescription\n\n\n\n\nOverview\nProgramme structure and validator allocations\n\n\nDistribution\nInitial versus current validator tiers\n\n\nOrganic Growth\nEvidence of organic delegation growth\n\n\nDependency\nReliance on Foundation stake\n\n\nEconomics\nValidator sustainability and graduation\n\n\nDecentralization\nStake concentration with and without the VDP",
+    "crumbs": [
+      "GitHub",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#definitions",
+    "href": "index.html#definitions",
+    "title": "Monad Validator Delegation Program",
+    "section": "",
+    "text": "Metric\nDefinition\n\n\n\n\nOrganic Stake\nStake delegated by parties other than the Monad Foundation.\n\n\nVDP Stake\nStake delegated through the Validator Delegation Program.\n\n\nDependency Ratio\nFoundation stake divided by total validator stake.\n\n\nOrganic Share\nOrganic stake divided by total validator stake.\n\n\nGraduated Validator\nValidator estimated to generate at least $1,000/month without VDP delegation.\n\n\n\n\nContinue using the navigation menu to explore each section of the report.",
+    "crumbs": [
+      "GitHub",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "overview.html",
+    "href": "overview.html",
+    "title": "Programme Overview",
+    "section": "",
+    "text": "1 Programme Overview\nThe Validator Delegation Program (VDP) is Monad Foundation’s mechanism for bootstrapping a healthy validator ecosystem during the network’s early life.\nRather than allowing stake to concentrate immediately among a handful of established operators, the Foundation delegates stake across a broad validator cohort. The objective is to provide validators with sufficient economic security while they attract independent delegation from exchanges, institutions, staking providers, and individual token holders.\nUltimately, the programme should become less important over time as Foundation stake is replaced by organic delegation.\n\n\n\n2 Allocation Waves\nThe VDP has been implemented across multiple allocation waves.\n\n\n\n\n\n\n\n\n\n\n\nAllocation Wave\nTier 1\nTier 2a\nTier 2b\nTier 3\nTier 4\n\n\n\n\nLaunch Allocation\n120M\n110M\n100M\n70M\n20M\n\n\nJanuary / April Adjustment\n90M\n80M\n75M\n52.5M\n25M*\n\n\n\n* Some validators initially received 15M before later adjustments.\n\n\n\n3 Tier Definitions\n\n\n\nTier\nInitial Allocation\nCurrent Allocation\n\n\n\n\nTier 1\n120M\n90M\n\n\nTier 2a\n110M\n80M\n\n\nTier 2b\n100M\n75M\n\n\nTier 3\n70M\n52.5M\n\n\nTier 4\n20M\n25M\n\n\n\n\n\n\n4 Snapshot Statistics\n\n\n\n\n\n\nValidators\n221\n\n\n\nFoundation Stake\n11.28B MON\n\n\n\nOrganic Stake\n3.99B MON\n\n\n\nTotal Stake\n15.26B MON\n\n\n\n\n\n\n\n\n5 Stake Composition\nThe programme remains responsible for the majority of stake currently securing the validator ecosystem.\n\n\n                            \n                                            \n\n\nAt the time of this snapshot, approximately three-quarters of delegated stake originates from the Foundation. Organic delegation accounts for roughly one-quarter of validator stake, illustrating that the validator ecosystem is still in the early stages of bootstrapping.\n\n\n\n6 Evaluation Framework\nThroughout the report we evaluate the VDP against three economic objectives.\n\n1. Validator Growth\nAre validators replacing Foundation stake with independently sourced delegation?\n\n\n\n2. Economic Sustainability\nCould validators continue operating if Foundation delegation were removed?\n\n\n\n3. Decentralization\nDoes the VDP reduce stake concentration and create a healthier validator distribution?\nThe following sections evaluate each objective in turn.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Programme Overview"
+    ]
+  },
+  {
+    "objectID": "dependency.html",
+    "href": "dependency.html",
+    "title": "Validator Dependency",
+    "section": "",
+    "text": "A validator’s long-term viability depends not only on how much stake it controls, but on where that stake comes from.\nFoundation delegation is intended to bootstrap the validator ecosystem during Monad’s early growth. Over time, validators are expected to replace Foundation stake with independently attracted delegation. As this occurs, validators become progressively less dependent on the programme.\nThis section measures that dependence directly.\n\n\n\nThroughout this report, validator dependence is measured using the Dependency Ratio.\n\\[ \\text{Dependency Ratio} = \\frac{\\text{Foundation Stake}} {\\text{Total Stake}}\\]\nA value of:\n\n1.00 indicates a validator is entirely dependent on Foundation delegation.\n0.50 indicates half of its stake is Foundation-backed.\n0.00 indicates complete independence.\n\nLower values therefore indicate greater economic independence.\n\n\n\n\n\n\n                            \n                                            \n\n\nRather than forming a smooth bell-shaped distribution, dependency ratios exhibit a strongly bimodal pattern.\nA relatively small group of validators has accumulated sufficient organic delegation to reduce Foundation dependence substantially. However, the majority remain clustered near a dependency ratio of one, indicating that most validators continue to rely almost entirely on Foundation stake.\n\n\n\n\n\n\n                            \n                                            \n\n\nApproximately three-quarters of validator stake continues to originate from the Foundation.\nThis figure alone is not concerning. Monad is only seven months into mainnet, and early reliance on Foundation delegation is expected. More informative is how that stake is distributed across validators, which the dependency histogram reveals to be highly uneven.\n\n\n\n\n\n\n                            \n                                            \n\n\nGrouping validators into broad dependency bands reinforces the same conclusion: the validator ecosystem is dominated by operators that remain heavily reliant on Foundation stake, while relatively few have transitioned toward independence.\n\n\n\n\nFoundation delegation continues to play a central role in securing the validator ecosystem.\nSeven months after launch, the programme has successfully broadened validator participation, but economic independence remains limited. Rather than a gradual continuum of decreasing dependence, the ecosystem appears polarized: a small group of validators has established meaningful organic support, while the majority remain almost entirely dependent on Foundation delegation.\nThis result is consistent with the evidence presented in the previous section. Organic delegation is not yet diffusing evenly across the validator set.\nThe next section asks the natural follow-up question:\n\nIf Foundation delegation disappeared tomorrow, which validators would remain economically sustainable?",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Dependency"
+    ]
+  },
+  {
+    "objectID": "dependency.html#what-is-the-dependency-ratio",
+    "href": "dependency.html#what-is-the-dependency-ratio",
+    "title": "Validator Dependency",
+    "section": "",
+    "text": "Throughout this report, validator dependence is measured using the Dependency Ratio.\n\\[ \\text{Dependency Ratio} = \\frac{\\text{Foundation Stake}} {\\text{Total Stake}}\\]\nA value of:\n\n1.00 indicates a validator is entirely dependent on Foundation delegation.\n0.50 indicates half of its stake is Foundation-backed.\n0.00 indicates complete independence.\n\nLower values therefore indicate greater economic independence.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Dependency"
+    ]
+  },
+  {
+    "objectID": "dependency.html#distribution-of-dependency-ratios",
+    "href": "dependency.html#distribution-of-dependency-ratios",
+    "title": "Validator Dependency",
+    "section": "",
+    "text": "Rather than forming a smooth bell-shaped distribution, dependency ratios exhibit a strongly bimodal pattern.\nA relatively small group of validators has accumulated sufficient organic delegation to reduce Foundation dependence substantially. However, the majority remain clustered near a dependency ratio of one, indicating that most validators continue to rely almost entirely on Foundation stake.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Dependency"
+    ]
+  },
+  {
+    "objectID": "dependency.html#stake-composition",
+    "href": "dependency.html#stake-composition",
+    "title": "Validator Dependency",
+    "section": "",
+    "text": "Approximately three-quarters of validator stake continues to originate from the Foundation.\nThis figure alone is not concerning. Monad is only seven months into mainnet, and early reliance on Foundation delegation is expected. More informative is how that stake is distributed across validators, which the dependency histogram reveals to be highly uneven.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Dependency"
+    ]
+  },
+  {
+    "objectID": "dependency.html#dependency-categories",
+    "href": "dependency.html#dependency-categories",
+    "title": "Validator Dependency",
+    "section": "",
+    "text": "Grouping validators into broad dependency bands reinforces the same conclusion: the validator ecosystem is dominated by operators that remain heavily reliant on Foundation stake, while relatively few have transitioned toward independence.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Dependency"
+    ]
+  },
+  {
+    "objectID": "dependency.html#key-finding",
+    "href": "dependency.html#key-finding",
+    "title": "Validator Dependency",
+    "section": "",
+    "text": "Foundation delegation continues to play a central role in securing the validator ecosystem.\nSeven months after launch, the programme has successfully broadened validator participation, but economic independence remains limited. Rather than a gradual continuum of decreasing dependence, the ecosystem appears polarized: a small group of validators has established meaningful organic support, while the majority remain almost entirely dependent on Foundation delegation.\nThis result is consistent with the evidence presented in the previous section. Organic delegation is not yet diffusing evenly across the validator set.\nThe next section asks the natural follow-up question:\n\nIf Foundation delegation disappeared tomorrow, which validators would remain economically sustainable?",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Validator Dependency"
+    ]
+  },
+  {
+    "objectID": "decentralization.html",
+    "href": "decentralization.html",
+    "title": "Network Decentralization",
+    "section": "",
+    "text": "The previous sections examined validator-level outcomes: organic growth, dependence on Foundation delegation, and economic sustainability.\nThis final section considers the programme from a network perspective.\nA validator delegation programme should not only help individual validators survive; it should also produce a more decentralized validator set. The relevant question is therefore:\n\nWhat would the distribution of stake look like if Foundation delegation disappeared?\n\n\n\n\n\n\n                            \n                                            \n\n\nThe impact of Foundation delegation is immediately apparent.\nWith the programme in place, stake is distributed across a much broader validator set. Without Foundation delegation, stake rapidly reconcentrates among the largest operators.\nFor example, the top ten validators currently control approximately one quarter of network stake. Removing Foundation delegation increases that share dramatically, demonstrating that organic stake remains concentrated among relatively few validators.\n\n\n\n\n\n\n                            \n                                            \n\n\nBackpack represents a structural outlier within the current validator ecosystem.\nWhile it controls a meaningful proportion of total stake under the current programme, its dominance becomes substantially larger when only organic stake is considered. This illustrates that a significant share of independently attracted delegation remains concentrated in a handful of established operators.\n\n\n\n\nTaken together, the evidence suggests that the Validator Delegation Program is currently performing an important decentralization function.\nRather than reinforcing the dominance of already established validators, Foundation delegation substantially broadens the distribution of stake across the validator set. This reduces concentration among the largest operators and allows newer entrants to participate meaningfully in network consensus during Monad’s early growth phase.\nAt the same time, the analysis highlights an important long-term consideration.\nBecause organic delegation remains concentrated among a relatively small number of validators, the network would likely reconcentrate if Foundation support were withdrawn today. The programme has therefore succeeded in decentralizing current stake, but has not yet fully decentralized organic stake.\nGiven that Monad is only seven months into mainnet, this outcome is consistent with the early lifecycle of many Proof-of-Stake networks.\n\n\n\n\nSeven months after launch, the Validator Delegation Program appears to be fulfilling its primary objective of bootstrapping a broad validator set.\nThree broad conclusions emerge:\n\nFoundation delegation has substantially reduced stake concentration across the network.\nOrganic stake growth has begun but remains concentrated among a relatively small group of validators.\nA pathway toward validator independence exists, although most validators remain in the early stages of that transition.\n\nThese findings should be interpreted as a baseline rather than a final evaluation. The true success of the programme will depend on whether future cohorts continue replacing Foundation delegation with independently attracted stake as the Monad ecosystem matures.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Network Decentralization"
+    ]
+  },
+  {
+    "objectID": "decentralization.html#stake-concentration",
+    "href": "decentralization.html#stake-concentration",
+    "title": "Network Decentralization",
+    "section": "",
+    "text": "The impact of Foundation delegation is immediately apparent.\nWith the programme in place, stake is distributed across a much broader validator set. Without Foundation delegation, stake rapidly reconcentrates among the largest operators.\nFor example, the top ten validators currently control approximately one quarter of network stake. Removing Foundation delegation increases that share dramatically, demonstrating that organic stake remains concentrated among relatively few validators.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Network Decentralization"
+    ]
+  },
+  {
+    "objectID": "decentralization.html#backpack-as-a-structural-outlier",
+    "href": "decentralization.html#backpack-as-a-structural-outlier",
+    "title": "Network Decentralization",
+    "section": "",
+    "text": "Backpack represents a structural outlier within the current validator ecosystem.\nWhile it controls a meaningful proportion of total stake under the current programme, its dominance becomes substantially larger when only organic stake is considered. This illustrates that a significant share of independently attracted delegation remains concentrated in a handful of established operators.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Network Decentralization"
+    ]
+  },
+  {
+    "objectID": "decentralization.html#discussion",
+    "href": "decentralization.html#discussion",
+    "title": "Network Decentralization",
+    "section": "",
+    "text": "Taken together, the evidence suggests that the Validator Delegation Program is currently performing an important decentralization function.\nRather than reinforcing the dominance of already established validators, Foundation delegation substantially broadens the distribution of stake across the validator set. This reduces concentration among the largest operators and allows newer entrants to participate meaningfully in network consensus during Monad’s early growth phase.\nAt the same time, the analysis highlights an important long-term consideration.\nBecause organic delegation remains concentrated among a relatively small number of validators, the network would likely reconcentrate if Foundation support were withdrawn today. The programme has therefore succeeded in decentralizing current stake, but has not yet fully decentralized organic stake.\nGiven that Monad is only seven months into mainnet, this outcome is consistent with the early lifecycle of many Proof-of-Stake networks.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Network Decentralization"
+    ]
+  },
+  {
+    "objectID": "decentralization.html#overall-conclusion",
+    "href": "decentralization.html#overall-conclusion",
+    "title": "Network Decentralization",
+    "section": "",
+    "text": "Seven months after launch, the Validator Delegation Program appears to be fulfilling its primary objective of bootstrapping a broad validator set.\nThree broad conclusions emerge:\n\nFoundation delegation has substantially reduced stake concentration across the network.\nOrganic stake growth has begun but remains concentrated among a relatively small group of validators.\nA pathway toward validator independence exists, although most validators remain in the early stages of that transition.\n\nThese findings should be interpreted as a baseline rather than a final evaluation. The true success of the programme will depend on whether future cohorts continue replacing Foundation delegation with independently attracted stake as the Monad ecosystem matures.",
+    "crumbs": [
+      "GitHub",
+      "Report",
+      "Network Decentralization"
+    ]
+  }
+]

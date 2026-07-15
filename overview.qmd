@@ -1,0 +1,194 @@
+---
+title: "Programme Overview"
+format:
+  html:
+    toc: true
+---
+
+```{python}
+#| echo: false
+#| include: false
+
+import pandas as pd
+import plotly.graph_objects as go
+import plotly.express as px
+
+from helpers import *
+engine = get_engine()
+```
+
+# Programme Overview
+
+The **Validator Delegation Program (VDP)** is Monad Foundation's mechanism for bootstrapping a healthy validator ecosystem during the network's early life.
+
+Rather than allowing stake to concentrate immediately among a handful of established operators, the Foundation delegates stake across a broad validator cohort. The objective is to provide validators with sufficient economic security while they attract independent delegation from exchanges, institutions, staking providers, and individual token holders.
+
+Ultimately, the programme should become less important over time as Foundation stake is replaced by organic delegation.
+
+------------------------------------------------------------------------
+
+# Allocation Waves
+
+The VDP has been implemented across multiple allocation waves.
+
+| Allocation Wave            | Tier 1 | Tier 2a | Tier 2b | Tier 3 | Tier 4 |
+|----------------------------|--------|---------|---------|--------|--------|
+| Launch Allocation          | 120M   | 110M    | 100M    | 70M    | 20M    |
+| January / April Adjustment | 90M    | 80M     | 75M     | 52.5M  | 25M\*  |
+
+\* Some validators initially received 15M before later adjustments.
+
+------------------------------------------------------------------------
+
+# Tier Definitions
+
+| Tier    | Initial Allocation | Current Allocation |
+|---------|-------------------:|-------------------:|
+| Tier 1  |               120M |                90M |
+| Tier 2a |               110M |                80M |
+| Tier 2b |               100M |                75M |
+| Tier 3  |                70M |              52.5M |
+| Tier 4  |                20M |                25M |
+
+------------------------------------------------------------------------
+
+# Snapshot Statistics
+
+```{python}
+#| echo: false
+
+query = """
+SELECT COUNT(DISTINCT id) AS validators,
+SUM(vdp_stake) AS foundation_stake,
+SUM(organic_stake) AS organic_stake,
+SUM(total_stake) AS total_stake
+FROM vdp """
+
+overview = pd.read_sql(query, engine)
+
+validators = int(overview.validators.iloc[0])
+foundation = overview.foundation_stake.iloc[0]
+organic = overview.organic_stake.iloc[0]
+total = overview.total_stake.iloc[0]
+
+from IPython.display import HTML
+
+HTML(f"""
+<div class="stats-grid">
+
+<div class="stat-card">
+<div class="stat-title">Validators</div>
+<div class="stat-value">{validators:,}</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-title">Foundation Stake</div>
+<div class="stat-value">{human_number(foundation)} MON</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-title">Organic Stake</div>
+<div class="stat-value">{human_number(organic)} MON</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-title">Total Stake</div>
+<div class="stat-value">{human_number(total)} MON</div>
+</div>
+
+</div>
+""")
+```
+
+------------------------------------------------------------------------
+
+# Stake Composition
+
+The programme remains responsible for the majority of stake currently securing the validator ecosystem.
+
+```{python}
+#| echo: false
+
+query = """
+SELECT
+SUM(vdp_stake) AS foundation,
+SUM(organic_stake) AS organic
+FROM vdp
+"""
+
+df = pd.read_sql(query, engine)
+
+plot = pd.DataFrame({
+
+    "Stake":[
+        "Foundation Stake",
+        "Organic Stake"
+    ],
+
+    "Amount":[
+        df.foundation.iloc[0],
+        df.organic.iloc[0]
+    ]
+
+})
+
+fig = px.pie(
+
+    plot,
+
+    names="Stake",
+
+    values="Amount",
+
+    hole=.65,
+
+    color="Stake",
+
+    color_discrete_map={
+        "Foundation Stake": FOUNDATION,
+        "Organic Stake": ORGANIC
+    }
+
+)
+
+fig.update_traces(
+
+    textposition="outside",
+
+    textinfo="percent+label",
+
+    hovertemplate="<b>%{label}</b><br>%{value:,.0f} MON<extra></extra>"
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+At the time of this snapshot, approximately three-quarters of delegated stake originates from the Foundation. Organic delegation accounts for roughly one-quarter of validator stake, illustrating that the validator ecosystem is still in the early stages of bootstrapping.
+
+------------------------------------------------------------------------
+
+# Evaluation Framework
+
+Throughout the report we evaluate the VDP against three economic objectives.
+
+### 1. Validator Growth
+
+Are validators replacing Foundation stake with independently sourced delegation?
+
+------------------------------------------------------------------------
+
+### 2. Economic Sustainability
+
+Could validators continue operating if Foundation delegation were removed?
+
+------------------------------------------------------------------------
+
+### 3. Decentralization
+
+Does the VDP reduce stake concentration and create a healthier validator distribution?
+
+The following sections evaluate each objective in turn.

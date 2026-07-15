@@ -1,0 +1,175 @@
+---
+title: "Validator Distribution"
+format:
+  html:
+    toc: true
+---
+
+```{python}
+#| echo: false
+#| include: false
+
+import pandas as pd
+import plotly.express as px
+
+from helpers import *
+engine = get_engine()
+```
+
+# Validator Distribution
+
+One of the objectives of the Validator Delegation Program is to create a broad validator set while allowing operators to gradually move between delegation tiers as the network matures.
+
+Seven months after mainnet launch, there has been relatively little movement between tiers. The validator distribution today closely resembles the initial allocation, suggesting that most operators have retained their original Foundation delegation.
+
+Although stability is expected during the early stages of a network, significant movement between tiers would indicate that validators are either graduating into larger allocations or being removed from the programme. Neither appears to have happened at scale.
+
+------------------------------------------------------------------------
+
+## Initial Validator Distribution
+
+```{python}
+#| echo: false
+
+query = """
+SELECT
+initial_tier,
+COUNT(*) AS validators
+FROM vdp
+WHERE initial_tier IS NOT NULL
+GROUP BY initial_tier
+ORDER BY
+CASE initial_tier
+WHEN 'Tier 1' THEN 1
+WHEN 'Tier 2a' THEN 2
+WHEN 'Tier 2b' THEN 3
+WHEN 'Tier 3' THEN 4
+WHEN 'Tier 4' THEN 5
+END
+"""
+
+df = pd.read_sql(query, engine)
+
+fig = px.bar(
+
+    df,
+
+    x="validators",
+
+    y="initial_tier",
+
+    orientation="h",
+
+    text="validators",
+
+    title="Initial VDP Tier Distribution"
+
+)
+
+fig.update_traces(
+
+    marker_color=FOUNDATION,
+
+    textposition="outside",
+
+    hovertemplate="<b>%{y}</b><br>%{x} Validators<extra></extra>"
+
+)
+
+fig.update_layout(
+
+    xaxis_title="Validators",
+
+    yaxis_title=""
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+Most validators entered the programme through **Tier 3**, making it the largest cohort at launch. Tier 2b forms the second-largest group, while Tier 1 and Tier 2a were intentionally limited to a relatively small number of operators.
+
+------------------------------------------------------------------------
+
+## Current Validator Distribution
+
+```{python}
+#| echo: false
+
+query = """
+SELECT
+current_tier,
+COUNT(*) AS validators
+FROM vdp
+GROUP BY current_tier
+ORDER BY
+CASE current_tier
+WHEN 'Tier 1' THEN 1
+WHEN 'Tier 2a' THEN 2
+WHEN 'Tier 2b' THEN 3
+WHEN 'Tier 3' THEN 4
+WHEN 'Tier 4' THEN 5
+ELSE 6
+END
+"""
+
+df = pd.read_sql(query, engine)
+
+fig = px.bar(
+
+    df,
+
+    x="validators",
+
+    y="current_tier",
+
+    orientation="h",
+
+    text="validators",
+
+    title="Current VDP Tier Distribution"
+
+)
+
+fig.update_traces(
+
+    marker_color=FOUNDATION,
+
+    textposition="outside",
+
+    hovertemplate="<b>%{y}</b><br>%{x} Validators<extra></extra>"
+
+)
+
+fig.update_layout(
+
+    xaxis_title="Validators",
+
+    yaxis_title=""
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+The current validator distribution is remarkably similar to the initial allocation. Tier 3 still represents the majority of participating validators, while Tier 2b remains the second-largest cohort.
+
+Overall, the programme has experienced relatively little tier migration during its first seven months.
+
+------------------------------------------------------------------------
+
+## Key Finding
+
+The VDP has been **stable rather than dynamic**.
+
+This should not necessarily be interpreted as success or failure. Monad is still a young network, and validator economics typically evolve over years rather than months.
+
+Instead, the limited movement establishes an important baseline for the remainder of the report. If validator tiers have barely changed, then improvements in validator sustainability must come primarily through **organic stake growth**, rather than through changes in Foundation allocations.
+
+The following section examines whether validators are successfully replacing Foundation stake with independently attracted delegation.

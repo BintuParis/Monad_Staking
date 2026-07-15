@@ -1,0 +1,265 @@
+---
+title: "Network Decentralization"
+format:
+  html:
+    toc: true
+---
+
+```{python}
+#| echo: false
+#| include: false
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+from helpers import *
+engine = get_engine()
+```
+
+# Network Decentralization
+
+The previous sections examined validator-level outcomes: organic growth, dependence on Foundation delegation, and economic sustainability.
+
+This final section considers the programme from a network perspective.
+
+A validator delegation programme should not only help individual validators survive; it should also produce a more decentralized validator set. The relevant question is therefore:
+
+> **What would the distribution of stake look like if Foundation delegation disappeared?**
+
+------------------------------------------------------------------------
+
+## Stake Concentration
+
+```{python}
+#| echo: false
+
+query = """
+
+WITH
+
+ranked AS (
+
+SELECT
+
+ROW_NUMBER() OVER(ORDER BY total_stake DESC) AS rn,
+
+total_stake,
+
+organic_stake
+
+FROM vdp
+
+),
+
+totals AS (
+
+SELECT
+
+SUM(total_stake) total,
+
+SUM(organic_stake) organic
+
+FROM vdp
+
+)
+
+SELECT
+
+'Top 10' AS cohort,
+
+SUM(total_stake)/total AS current,
+
+SUM(organic_stake)/organic AS without_vdp
+
+FROM ranked, totals
+
+WHERE rn<=10
+
+UNION ALL
+
+SELECT
+
+'Top 20',
+
+SUM(total_stake)/total,
+
+SUM(organic_stake)/organic
+
+FROM ranked, totals
+
+WHERE rn<=20
+
+UNION ALL
+
+SELECT
+
+'Top 50',
+
+SUM(total_stake)/total,
+
+SUM(organic_stake)/organic
+
+FROM ranked, totals
+
+WHERE rn<=50
+
+"""
+
+df = pd.read_sql(query,engine)
+
+plot = df.melt(
+
+id_vars="cohort",
+
+var_name="Scenario",
+
+value_name="Share"
+
+)
+
+fig = px.bar(
+
+plot,
+
+x="cohort",
+
+y="Share",
+
+color="Scenario",
+
+barmode="group",
+
+color_discrete_map={
+
+"current":FOUNDATION,
+
+"without_vdp":UNDERWATER
+
+},
+
+title="Stake Concentration With and Without Foundation Delegation"
+
+)
+
+fig.update_yaxes(
+
+tickformat=".0%"
+
+)
+
+fig.update_layout(
+
+yaxis_title="Share of Network Stake",
+
+xaxis_title=""
+
+)
+
+style_figure(fig)
+
+fig.show()
+
+```
+
+The impact of Foundation delegation is immediately apparent.
+
+With the programme in place, stake is distributed across a much broader validator set. Without Foundation delegation, stake rapidly reconcentrates among the largest operators.
+
+For example, the top ten validators currently control approximately one quarter of network stake. Removing Foundation delegation increases that share dramatically, demonstrating that organic stake remains concentrated among relatively few validators.
+
+------------------------------------------------------------------------
+
+## Backpack as a Structural Outlier
+
+```{python}
+#| echo: false
+
+query = """
+WITH total AS (
+    SELECT
+        SUM(total_stake) AS total,
+        SUM(organic_stake) AS organic
+    FROM vdp
+)
+SELECT
+    name,
+    total_stake / total AS total_share,
+    organic_stake / organic AS organic_share
+FROM vdp, total
+WHERE LOWER(name) = 'backpack'
+"""
+
+df = pd.read_sql(query, engine)
+
+plot = df.melt(
+    id_vars="name",
+    value_vars=["total_share", "organic_share"],
+    var_name="Scenario",
+    value_name="Share"
+)
+
+plot["Scenario"] = plot["Scenario"].map({
+    "total_share": "Share of Total Network Stake",
+    "organic_share": "Share of Organic Network Stake",
+})
+
+fig = px.bar(
+    plot,
+    x="Scenario",
+    y="Share",
+    color="Scenario",
+    color_discrete_map={
+        "Share of Total Network Stake": FOUNDATION,
+        "Share of Organic Network Stake": ORGANIC,
+    },
+    title="Backpack Stake Concentration",
+    text="Share"
+)
+
+fig.update_traces(texttemplate="%{text:.1%}", textposition="outside")
+
+fig.update_yaxes(tickformat=".0%")
+
+fig.update_layout(
+    yaxis_title="Share of Network Stake",
+    xaxis_title="",
+    showlegend=False
+)
+
+fig = style_figure(fig)
+fig.show()
+```
+
+Backpack represents a structural outlier within the current validator ecosystem.
+
+While it controls a meaningful proportion of total stake under the current programme, its dominance becomes substantially larger when only organic stake is considered. This illustrates that a significant share of independently attracted delegation remains concentrated in a handful of established operators.
+
+------------------------------------------------------------------------
+
+
+## Discussion
+
+Taken together, the evidence suggests that the Validator Delegation Program is currently performing an important decentralization function.
+
+Rather than reinforcing the dominance of already established validators, Foundation delegation substantially broadens the distribution of stake across the validator set. This reduces concentration among the largest operators and allows newer entrants to participate meaningfully in network consensus during Monad's early growth phase.
+
+At the same time, the analysis highlights an important long-term consideration.
+
+Because organic delegation remains concentrated among a relatively small number of validators, the network would likely reconcentrate if Foundation support were withdrawn today. The programme has therefore succeeded in decentralizing **current stake**, but has not yet fully decentralized **organic stake**.
+
+Given that Monad is only seven months into mainnet, this outcome is consistent with the early lifecycle of many Proof-of-Stake networks.
+
+------------------------------------------------------------------------
+
+## Overall Conclusion
+
+Seven months after launch, the Validator Delegation Program appears to be fulfilling its primary objective of bootstrapping a broad validator set.
+
+Three broad conclusions emerge:
+
+- Foundation delegation has substantially reduced stake concentration across the network.
+- Organic stake growth has begun but remains concentrated among a relatively small group of validators.
+- A pathway toward validator independence exists, although most validators remain in the early stages of that transition.
+
+These findings should be interpreted as a baseline rather than a final evaluation. The true success of the programme will depend on whether future cohorts continue replacing Foundation delegation with independently attracted stake as the Monad ecosystem matures.

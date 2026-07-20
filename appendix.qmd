@@ -2,6 +2,7 @@
 title: "Appendix"
 toc: true
 ---
+
 ```{python}
 #| echo: false
 #| include: false
@@ -69,7 +70,7 @@ All underlying data are publicly reproducible.
 ## Source Queries
 
 | Dataset | Description | Query |
-|----------------------|--------------------------------|------------------|
+|----------------------|--------------------------------|-------------------|
 | Validator Returns | Current validator rewards and estimated rewards without Foundation delegation. | <https://dune.com/queries/7676080> |
 | Foundation Delegation Addresses | Identifies validators receiving Monad Foundation delegation. | <https://dune.com/queries/7564667> |
 | Daily Validator Total Stake | Daily validator stake balances. | <https://dune.com/queries/7676182> |
@@ -139,7 +140,17 @@ df["total_stake"] = df["total_stake"].apply(human_number)
 df["estimatedmonthlyreturns_usd"] = df["estimatedmonthlyreturns_usd"].apply(human_currency)
 df["dependency_ratio"] = df["dependency_ratio"].round(2)
 
-df
+fig = go.Figure(data=[go.Table(
+    head=dict(
+        values=list(df.columns),
+        align='center'),
+    cells=dict(
+        values=[df[col] for col in df.columns],
+        align='left'
+    )
+    )
+)])
+fig.show()
 ```
 
 ------------------------------------------------------------------------

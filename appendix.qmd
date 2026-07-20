@@ -141,7 +141,7 @@ df["estimatedmonthlyreturns_usd"] = df["estimatedmonthlyreturns_usd"].apply(huma
 df["dependency_ratio"] = df["dependency_ratio"].round(2)
 
 fig = go.Figure(data=[go.Table(
-    head=dict(
+    header=dict(
         values=list(df.columns),
         align='center'),
     cells=dict(
@@ -149,7 +149,7 @@ fig = go.Figure(data=[go.Table(
         align='left'
     )
     )
-)])
+])
 fig.show()
 ```
 
